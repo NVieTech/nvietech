@@ -1,0 +1,6 @@
+{
+  "installOn": [
+    "package.json",
+    "package-lock.json"
+  ]
+}
