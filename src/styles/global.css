@@ -964,6 +964,11 @@ img {
     display: inline-flex;
   }
 
+  .lang-toggle {
+    position: relative;
+    z-index: 2;
+  }
+
   .hero-image {
     inset-left: 15%;
     width: 85%;
