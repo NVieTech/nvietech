@@ -358,9 +358,75 @@ function DataWorkspace() {
   );
 }
 
+const crmStages = ["Qualified", "Proposal", "Review", "Won"] as const;
+type CrmStage = (typeof crmStages)[number];
+
+type Customer = {
+  name: string;
+  stage: CrmStage;
+  notes: string;
+  lastTouch: string;
+};
+
+type Invoice = {
+  id: string;
+  label: string;
+  amount: string;
+  status: "Sent" | "Overdue" | "Paid";
+};
+
+const initialCustomers: Customer[] = [
+  { name: "Bright Retail", stage: "Qualified", notes: "Came in via Facebook ad, asked about seasonal campaign package.", lastTouch: "Zalo message, 2 days ago" },
+  { name: "Lotus Health", stage: "Proposal", notes: "Sent proposal for quarterly content retainer, awaiting sign-off.", lastTouch: "Email, yesterday" },
+  { name: "Northstar Co.", stage: "Review", notes: "Reviewing final contract terms with their ops lead.", lastTouch: "Call, this morning" },
+];
+
+const initialInvoices: Invoice[] = [
+  { id: "INV-204", label: "Lotus Health — Q1 retainer", amount: "$4,200", status: "Sent" },
+  { id: "INV-198", label: "Bright Retail — campaign setup", amount: "$1,850", status: "Overdue" },
+];
+
 function PlatformWorkspace() {
   const [view, setView] = useState<"pipeline" | "payments">("pipeline");
-  const [notice, setNotice] = useState("");
+  const [customers, setCustomers] = useState<Customer[]>(initialCustomers);
+  const [selectedCustomer, setSelectedCustomer] = useState<string | null>(null);
+  const [invoices, setInvoices] = useState<Invoice[]>(initialInvoices);
+  const [backendLog, setBackendLog] = useState<string[]>([]);
+
+  const logActivity = (entry: string) => {
+    setBackendLog((current) => [entry, ...current].slice(0, 5));
+  };
+
+  const toggleCustomer = (name: string) => {
+    setSelectedCustomer((current) => (current === name ? null : name));
+  };
+
+  const advanceStage = (name: string) => {
+    setCustomers((current) =>
+      current.map((customer) => {
+        if (customer.name !== name) return customer;
+        const currentIndex = crmStages.indexOf(customer.stage);
+        if (currentIndex === crmStages.length - 1) return customer;
+        const nextStage = crmStages[currentIndex + 1];
+        logActivity(`CRM workflow API: ${name} moved to ${nextStage}`);
+        return { ...customer, stage: nextStage };
+      }),
+    );
+  };
+
+  const createPaymentRequest = () => {
+    const id = `INV-${200 + invoices.length}`;
+    const newInvoice: Invoice = { id, label: "New payment request", amount: "$—", status: "Sent" };
+    setInvoices((current) => [...current, newInvoice]);
+    logActivity(`Payment service: ${id} created`);
+  };
+
+  const markPaid = (id: string) => {
+    setInvoices((current) => current.map((invoice) => (invoice.id === id ? { ...invoice, status: "Paid" } : invoice)));
+    logActivity(`Payment service: ${id} marked paid`);
+  };
+
+  const selected = customers.find((customer) => customer.name === selectedCustomer) ?? null;
 
   return (
     <div className="demo-window platform-workspace-demo">
@@ -377,16 +443,50 @@ function PlatformWorkspace() {
         </div>
         {view === "pipeline" ? (
           <div className="mobile-content">
-            <article><small>Active customers</small><strong>128</strong><Users size={20} /></article>
-            {["Bright Retail", "Lotus Health", "Northstar Co."].map((name, index) => (
-              <div className="customer-row" key={name}><span>{name}</span><small>{["Qualified", "Proposal", "Review"][index]}</small></div>
+            <article><small>Active customers</small><strong>{customers.length}</strong><Users size={20} /></article>
+            {customers.map((customer) => (
+              <div key={customer.name}>
+                <div className="customer-row" onClick={() => toggleCustomer(customer.name)}>
+                  <span>{customer.name}</span>
+                  <small>{customer.stage}</small>
+                </div>
+                {selected?.name === customer.name && (
+                  <div className="customer-detail">
+                    <p>{customer.notes}</p>
+                    <small>Last touch: {customer.lastTouch}</small>
+                    <button
+                      type="button"
+                      className="mobile-primary"
+                      disabled={customer.stage === "Won"}
+                      onClick={() => advanceStage(customer.name)}
+                    >
+                      {customer.stage === "Won" ? "Won" : "Advance stage"}
+                    </button>
+                  </div>
+                )}
+              </div>
             ))}
           </div>
         ) : (
           <div className="mobile-content">
-            <article><small>Pending payments</small><strong>$24.8k</strong><ReceiptText size={20} /></article>
-            <button className="mobile-primary" type="button" onClick={() => setNotice("Mock payment request prepared")}>Create payment request</button>
-            {notice && <p className="mobile-notice"><Check size={14} /> {notice}</p>}
+            <article><small>Pending payments</small><strong>{invoices.filter((invoice) => invoice.status !== "Paid").length}</strong><ReceiptText size={20} /></article>
+            <button className="mobile-primary" type="button" onClick={createPaymentRequest}>Create payment request</button>
+            {invoices.map((invoice) => (
+              <div className="invoice-row" key={invoice.id}>
+                <div>
+                  <span>{invoice.label}</span>
+                  <small>{invoice.amount}</small>
+                </div>
+                <div className="invoice-row-actions">
+                  <small className={`invoice-status ${invoice.status.toLowerCase()}`}>{invoice.status}</small>
+                  {invoice.status !== "Paid" && (
+                    <button type="button" onClick={() => markPaid(invoice.id)}>
+                      <Check size={13} /> Mark paid
+                    </button>
+                  )}
+                </div>
+              </div>
+            ))}
           </div>
         )}
       </div>
@@ -404,6 +504,18 @@ function PlatformWorkspace() {
             <small>{status as string}</small>
           </article>
         ))}
+        <div className="activity-log">
+          <small>Recent activity</small>
+          {backendLog.length === 0 ? (
+            <p>No activity yet — advance a customer's stage or create a payment request.</p>
+          ) : (
+            <ul>
+              {backendLog.map((entry, index) => (
+                <li key={`${entry}-${index}`}>{entry}</li>
+              ))}
+            </ul>
+          )}
+        </div>
       </div>
     </div>
   );

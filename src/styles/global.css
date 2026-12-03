@@ -2687,10 +2687,98 @@ img {
   padding: 1rem 0.3rem;
   border-bottom: 1px solid #e5e7ec;
   font-size: 0.75rem;
+  cursor: pointer;
 }
 
 .customer-row small {
   color: var(--amber-600);
+}
+
+.customer-detail {
+  padding: 0.85rem 0.3rem 1.1rem;
+  border-bottom: 1px solid #e5e7ec;
+}
+
+.customer-detail p {
+  margin: 0 0 0.5rem;
+  color: var(--slate-600);
+  font-size: 0.72rem;
+  line-height: 1.6;
+}
+
+.customer-detail > small {
+  color: var(--slate-400);
+  font-size: 0.64rem;
+}
+
+.customer-detail .mobile-primary {
+  margin-top: 0.75rem;
+}
+
+.customer-detail .mobile-primary:disabled {
+  background: #e5e7ec;
+  color: var(--slate-400);
+  cursor: not-allowed;
+}
+
+.invoice-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.85rem 0.3rem;
+  border-bottom: 1px solid #e5e7ec;
+  font-size: 0.75rem;
+}
+
+.invoice-row > div:first-child {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.invoice-row small {
+  color: var(--slate-400);
+}
+
+.invoice-row-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.invoice-row-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.35rem 0.55rem;
+  border: 1px solid #dfe3eb;
+  border-radius: 999px;
+  background: var(--white);
+  color: var(--slate-600);
+  font-size: 0.62rem;
+  cursor: pointer;
+}
+
+.invoice-status {
+  padding: 0.3rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.6rem;
+  font-weight: 600;
+}
+
+.invoice-status.sent {
+  background: rgba(31, 90, 214, 0.1);
+  color: #1f5ad6;
+}
+
+.invoice-status.overdue {
+  background: rgba(214, 58, 58, 0.12);
+  color: #c73a3a;
+}
+
+.invoice-status.paid {
+  background: rgba(34, 153, 84, 0.12);
+  color: #1f8a4c;
 }
 
 .mobile-primary {
@@ -2735,8 +2823,34 @@ img {
   border-bottom: 1px solid rgba(255, 255, 255, 0.09);
 }
 
-.backend-console > article:last-child {
+.backend-console > article:last-of-type {
   border-bottom: 0;
+}
+
+.activity-log {
+  padding: 1rem 1.5rem 1.25rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.activity-log > small {
+  color: rgba(255, 255, 255, 0.45);
+  font-size: 0.62rem;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+}
+
+.activity-log p {
+  margin: 0.6rem 0 0;
+  color: rgba(255, 255, 255, 0.45);
+  font-size: 0.68rem;
+}
+
+.activity-log ul {
+  margin: 0.6rem 0 0;
+  padding-left: 1.1rem;
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 0.68rem;
+  line-height: 1.7;
 }
 
 .backend-console > article > span {
