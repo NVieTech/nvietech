@@ -207,41 +207,152 @@ function RagWorkspace() {
   );
 }
 
+const dashboardTabs = ["Executive overview", "Migration quality", "Source systems", "Reconciliation"] as const;
+type DashboardTab = (typeof dashboardTabs)[number];
+
+const dashboardTabData: Record<
+  Exclude<DashboardTab, "Source systems">,
+  {
+    heading: string;
+    metrics: { icon: typeof Database; label: string; value: string; breakdown: string[] }[];
+    bars7: number[];
+    bars30: number[];
+    chartLabel: string;
+  }
+> = {
+  "Executive overview": {
+    heading: "Executive command center",
+    metrics: [
+      { icon: Database, label: "Mapped records", value: "1.24M", breakdown: ["Branch 1: 310k", "Branch 2: 298k", "Branch 3–8: 632k"] },
+      { icon: CheckCircle2, label: "Validated", value: "98.6%", breakdown: ["Branch 1: 99.1%", "Branch 2: 97.8%", "Branch 3–8: 98.5% avg"] },
+      { icon: RefreshCw, label: "Active sources", value: "08", breakdown: ["POS portal", "Inventory spreadsheet", "Bank feed", "+5 branch feeds"] },
+    ],
+    bars7: [42, 58, 53, 72, 66, 84, 78],
+    bars30: [32, 49, 43, 61, 58, 76, 68, 88],
+    chartLabel: "Revenue trend",
+  },
+  "Migration quality": {
+    heading: "Migration quality",
+    metrics: [
+      { icon: CheckCircle2, label: "Rows passing checks", value: "96.2%", breakdown: ["Schema checks: 99.1%", "Range checks: 95.0%", "Duplicate checks: 94.6%"] },
+      { icon: RefreshCw, label: "Re-run jobs this week", value: "03", breakdown: ["Branch 4 inventory import", "Bank feed reconciliation", "POS nightly sync"] },
+      { icon: Database, label: "Fields mapped", value: "214", breakdown: ["POS schema: 142", "Inventory schema: 48", "Bank schema: 24"] },
+    ],
+    bars7: [61, 64, 70, 74, 69, 80, 83],
+    bars30: [55, 59, 62, 68, 71, 75, 79, 85],
+    chartLabel: "Pass-rate trend",
+  },
+  Reconciliation: {
+    heading: "Reconciliation",
+    metrics: [
+      { icon: Database, label: "Unmatched transactions", value: "17", breakdown: ["Bank feed vs POS: 11", "Inventory vs sales: 6"] },
+      { icon: CheckCircle2, label: "Auto-matched", value: "94.4%", breakdown: ["Same-day match: 88%", "Matched within 48h: 6.4%"] },
+      { icon: RefreshCw, label: "Open since last close", value: "2 days", breakdown: ["Branch 4: 2 days", "All others: closed"] },
+    ],
+    bars7: [70, 68, 74, 77, 72, 81, 86],
+    bars30: [60, 63, 66, 70, 74, 78, 82, 87],
+    chartLabel: "Match-rate trend",
+  },
+};
+
+const dashboardSources = [
+  { name: "POS portal", status: "Connected" as const },
+  { name: "Inventory spreadsheet", status: "Needs sync" as const },
+  { name: "Bank feed", status: "Connected" as const },
+];
+
 function DataWorkspace() {
   const [range, setRange] = useState("30 days");
-  const bars = useMemo(() => range === "7 days" ? [42, 58, 53, 72, 66, 84, 78] : [32, 49, 43, 61, 58, 76, 68, 88], [range]);
+  const [activeTab, setActiveTab] = useState<DashboardTab>("Executive overview");
+  const [expandedMetric, setExpandedMetric] = useState<string | null>(null);
+  const [sources, setSources] = useState(dashboardSources);
+
+  const tabData = activeTab === "Source systems" ? null : dashboardTabData[activeTab];
+  const bars = useMemo(() => {
+    if (!tabData) return [];
+    return range === "7 days" ? tabData.bars7 : tabData.bars30;
+  }, [tabData, range]);
+
+  const selectTab = (tab: DashboardTab) => {
+    setActiveTab(tab);
+    setExpandedMetric(null);
+  };
+
+  const connectNewSource = () => {
+    setSources((current) => [...current, { name: `Branch ${current.length + 1} feed`, status: "Needs sync" }]);
+  };
 
   return (
     <div className="demo-window dashboard-workspace">
       <aside className="dashboard-sidebar">
         <div className="demo-brand-mark"><LayoutDashboard size={18} /> Central view</div>
-        {["Executive overview", "Migration quality", "Source systems", "Reconciliation"].map((item, index) => (
-          <button className={index === 0 ? "selected" : ""} type="button" key={item}>{item}</button>
+        {dashboardTabs.map((item) => (
+          <button className={activeTab === item ? "selected" : ""} type="button" key={item} onClick={() => selectTab(item)}>
+            {item}
+          </button>
         ))}
       </aside>
       <div className="dashboard-main">
         <div className="demo-toolbar">
           <div>
             <small>Operations</small>
-            <strong>Migration command center</strong>
+            <strong>{tabData ? tabData.heading : "Source systems"}</strong>
           </div>
-          <div className="range-switch">
-            {["7 days", "30 days"].map((item) => (
-              <button className={range === item ? "selected" : ""} type="button" onClick={() => setRange(item)} key={item}>{item}</button>
+          {tabData && (
+            <div className="range-switch">
+              {["7 days", "30 days"].map((item) => (
+                <button className={range === item ? "selected" : ""} type="button" onClick={() => setRange(item)} key={item}>{item}</button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {tabData ? (
+          <>
+            <div className="metric-grid">
+              {tabData.metrics.map((metric) => (
+                <article
+                  key={metric.label}
+                  className="metric-card"
+                  onClick={() => setExpandedMetric(expandedMetric === metric.label ? null : metric.label)}
+                >
+                  <metric.icon size={18} />
+                  <span>{metric.label}</span>
+                  <strong>{metric.value}</strong>
+                  <small>Mock dataset</small>
+                </article>
+              ))}
+            </div>
+            {expandedMetric && (
+              <div className="metric-breakdown">
+                <strong>By branch / source</strong>
+                <ul>
+                  {tabData.metrics.find((metric) => metric.label === expandedMetric)?.breakdown.map((line) => (
+                    <li key={line}>{line}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            <div className="dashboard-chart">
+              <div><strong>{tabData.chartLabel}</strong><small>Illustrative values</small></div>
+              <div className="dashboard-bars">
+                {bars.map((height, index) => <span style={{ height: `${height}%` }} key={index} />)}
+              </div>
+            </div>
+          </>
+        ) : (
+          <div className="dashboard-sources">
+            {sources.map((source) => (
+              <article key={source.name}>
+                <span>{source.name}</span>
+                <small className={`source-status ${source.status === "Connected" ? "ok" : "warn"}`}>{source.status}</small>
+              </article>
             ))}
+            <button type="button" className="mobile-primary" onClick={connectNewSource}>
+              Connect new source
+            </button>
           </div>
-        </div>
-        <div className="metric-grid">
-          <article><Database size={18} /><span>Mapped records</span><strong>1.24M</strong><small>Mock dataset</small></article>
-          <article><CheckCircle2 size={18} /><span>Validated</span><strong>98.6%</strong><small>Mock dataset</small></article>
-          <article><RefreshCw size={18} /><span>Active sources</span><strong>08</strong><small>Mock dataset</small></article>
-        </div>
-        <div className="dashboard-chart">
-          <div><strong>Data quality trend</strong><small>Illustrative values</small></div>
-          <div className="dashboard-bars">
-            {bars.map((height, index) => <span style={{ height: `${height}%` }} key={index} />)}
-          </div>
-        </div>
+        )}
       </div>
     </div>
   );
