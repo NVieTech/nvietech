@@ -118,7 +118,7 @@ function App() {
       <header className="site-header">
         <div className="container nav">
           <a className="logo" href="#" aria-label="NVieTech home">
-            <img src="/assets/nvietech-logo-dark.svg" alt="NVieTech" />
+            <img src={`${import.meta.env.BASE_URL}assets/nvietech-logo-dark.svg`} alt="NVieTech" />
           </a>
           <nav className={`nav-links${menuOpen ? " open" : ""}`} aria-label="Main navigation">
             <a className="nav-link" href="#services" onClick={closeMenu}>
@@ -150,7 +150,7 @@ function App() {
         <section className="hero">
           <img
             className="hero-image"
-            src="/assets/digital-transformation.png"
+            src={`${import.meta.env.BASE_URL}assets/digital-transformation.png`}
             alt=""
             aria-hidden="true"
           />

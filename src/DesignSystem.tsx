@@ -13,7 +13,7 @@ function DesignSystem() {
     <main className="design-system-page">
       <div className="container">
         <nav className="ds-nav" aria-label="Design system navigation">
-          <img src="/assets/nvietech-logo.svg" alt="NVieTech" />
+          <img src={`${import.meta.env.BASE_URL}assets/nvietech-logo.svg`} alt="NVieTech" />
           <a className="button" href="/">
             <ArrowLeft size={16} /> Back to site
           </a>
