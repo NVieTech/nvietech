@@ -48,11 +48,47 @@ export interface Dictionary {
     heading: string;
     items: string[];
   };
-  portfolio: {
+  dataTrust: {
+    eyebrow: string;
+    heading: string;
+    description: string;
+    cards: { title: string; description: string }[];
+    legalNote: string;
+  };
+  playground: {
     eyebrow: string;
     heading: string;
     placeholderNote: string;
-    items: { label: string; title: string; description: string }[];
+    projects: {
+      label: string;
+      title: string;
+      description: string;
+      capabilities: string[];
+      demoLinkLabel: string;
+    }[];
+    prototypeLabel: string;
+    rag: {
+      sources: string[];
+      agentTitle: string;
+      agentAnswer: string;
+    };
+    data: {
+      unifiedSources: string;
+      unifiedSourcesValue: string;
+    };
+    platform: {
+      overviewLabel: string;
+      greeting: string;
+      pipelineLabel: string;
+      pipelineValue: string;
+      newPaymentLabel: string;
+      crmApi: string;
+      connected: string;
+      payments: string;
+      processing: string;
+      operations: string;
+      live: string;
+    };
   };
   engagement: {
     eyebrow: string;
@@ -71,6 +107,7 @@ export interface Dictionary {
   };
   footer: {
     copyrightSuffix: string;
+    designSystemLink: string;
   };
   a11y: {
     homeLink: string;
@@ -84,7 +121,7 @@ const en: Dictionary = {
   nav: {
     services: "Services",
     approach: "Approach",
-    work: "Work",
+    work: "Demos",
     startConversation: "Start a conversation",
   },
   menuButton: {
@@ -201,28 +238,94 @@ const en: Dictionary = {
       "Enterprise operations",
     ],
   },
-  portfolio: {
-    eyebrow: "Capability stories",
-    heading: "We connect the whole system.",
-    placeholderNote:
-      "TODO These are illustrative capability narratives. Replace with approved client case studies, outcomes, and visuals when available.",
-    items: [
+  dataTrust: {
+    eyebrow: "Privacy & legal readiness",
+    heading: "Data products designed to earn trust.",
+    description:
+      "Privacy is treated as a system requirement, not a final checklist. We map data flows, clarify responsibilities, and implement controls appropriate to the product, data category, deployment region, and risk profile.",
+    cards: [
       {
-        label: "Illustrative engagement",
-        title: "Connected care, without fragmented workflows.",
-        description: "Patient-facing experiences, clinical operations, and compliance-aware quality engineering.",
+        title: "Minimize & control",
+        description:
+          "Purpose limitation, least-privilege access, encryption, and data minimization from discovery onward.",
       },
       {
-        label: "Illustrative engagement",
-        title: "One commerce platform from browse to fulfillment.",
-        description: "A connected mobile, web, API, and data architecture built to scale with demand.",
+        title: "GDPR-ready delivery",
+        description:
+          "Support for data inventories, DPIAs, processor obligations, consent, and data subject request workflows.",
       },
       {
-        label: "Illustrative engagement",
-        title: "Operations that see, decide, and act sooner.",
-        description: "IoT signals, reporting, and workflow automation for logistics and warehouse teams.",
+        title: "Residency & lifecycle",
+        description:
+          "Explicit choices for hosting region, retention, deletion, backups, logging, and approved subprocessors.",
+      },
+      {
+        title: "Responsible RAG",
+        description:
+          "Permission-aware retrieval, source citations, evaluations, guardrails, auditability, and human review.",
       },
     ],
+    legalNote:
+      "NVieTech implements agreed technical and organizational controls. Applicable laws, lawful basis, and controller/processor responsibilities should be confirmed with qualified legal counsel for each engagement.",
+  },
+  playground: {
+    eyebrow: "Project playground",
+    heading: "Explore how we turn complex systems into useful products.",
+    placeholderNote:
+      "Selected engagements are anonymized to protect client confidentiality. Choose a project to explore its product and engineering scope.",
+    projects: [
+      {
+        label: "Enterprise AI",
+        title: "Local enterprise RAG agent",
+        description:
+          "A private, source-grounded knowledge agent that helps employees find useful answers across internal documents and operational knowledge.",
+        capabilities: [
+          "Document ingestion & indexing",
+          "Permission-aware retrieval",
+          "Answers with source citations",
+        ],
+        demoLinkLabel: "Open interactive demo",
+      },
+      {
+        label: "Data platform",
+        title: "Centralized data migration & dashboard",
+        description:
+          "A structured migration that brings distributed operational data into one governed model and a centralized decision-making dashboard.",
+        capabilities: ["Source mapping & migration", "Validation & reconciliation", "Centralized reporting"],
+        demoLinkLabel: "Open interactive demo",
+      },
+      {
+        label: "Product ecosystem",
+        title: "Mobile CRM & payment platform",
+        description:
+          "A connected mobile experience and backend platform for customer operations, CRM workflows, and payment processing.",
+        capabilities: ["Cross-platform mobile app", "CRM workflow backend", "Payment integration & operations"],
+        demoLinkLabel: "Open interactive demo",
+      },
+    ],
+    prototypeLabel: "Project prototype",
+    rag: {
+      sources: ["Operations handbook", "Product knowledge", "Internal policies"],
+      agentTitle: "Knowledge agent",
+      agentAnswer: "Grounded answer generated from 4 approved sources.",
+    },
+    data: {
+      unifiedSources: "Unified sources",
+      unifiedSourcesValue: "01 model",
+    },
+    platform: {
+      overviewLabel: "Customer overview",
+      greeting: "Good morning",
+      pipelineLabel: "Active pipeline",
+      pipelineValue: "CRM",
+      newPaymentLabel: "New payment",
+      crmApi: "CRM API",
+      connected: "Connected",
+      payments: "Payments",
+      processing: "Processing",
+      operations: "Operations",
+      live: "Live",
+    },
   },
   engagement: {
     eyebrow: "Ways to work together",
@@ -255,6 +358,7 @@ const en: Dictionary = {
   },
   footer: {
     copyrightSuffix: "NVieTech. All rights reserved.",
+    designSystemLink: "Design system",
   },
   a11y: {
     homeLink: "NVieTech home",
@@ -268,7 +372,7 @@ const vi: Dictionary = {
   nav: {
     services: "Dịch vụ",
     approach: "Phương pháp",
-    work: "Dự án",
+    work: "Demo",
     startConversation: "Bắt đầu trao đổi",
   },
   menuButton: {
@@ -385,28 +489,98 @@ const vi: Dictionary = {
       "Vận hành doanh nghiệp",
     ],
   },
-  portfolio: {
-    eyebrow: "Câu chuyện năng lực",
-    heading: "Chúng tôi kết nối toàn bộ hệ thống.",
-    placeholderNote:
-      "Đây là các câu chuyện năng lực minh họa. Sẽ được thay bằng các case study, kết quả và hình ảnh thực tế đã được khách hàng chấp thuận khi có.",
-    items: [
+  dataTrust: {
+    eyebrow: "Sẵn sàng về quyền riêng tư & pháp lý",
+    heading: "Sản phẩm dữ liệu được thiết kế để tạo niềm tin.",
+    description:
+      "Quyền riêng tư được coi là yêu cầu của hệ thống, không phải một danh sách kiểm tra cuối cùng. Chúng tôi lập bản đồ luồng dữ liệu, làm rõ trách nhiệm, và triển khai các biện pháp kiểm soát phù hợp với sản phẩm, loại dữ liệu, khu vực triển khai và mức độ rủi ro.",
+    cards: [
       {
-        label: "Dự án minh họa",
-        title: "Chăm sóc kết nối, không còn quy trình rời rạc.",
-        description: "Trải nghiệm hướng đến bệnh nhân, vận hành lâm sàng và kỹ thuật chất lượng tuân thủ quy định.",
+        title: "Giảm thiểu & kiểm soát",
+        description:
+          "Hạn chế mục đích sử dụng, quyền truy cập tối thiểu, mã hóa và giảm thiểu dữ liệu ngay từ giai đoạn khám phá.",
       },
       {
-        label: "Dự án minh họa",
-        title: "Một nền tảng thương mại từ xem đến giao hàng.",
-        description: "Kiến trúc di động, web, API và dữ liệu được kết nối để mở rộng theo nhu cầu.",
+        title: "Sẵn sàng theo GDPR",
+        description:
+          "Hỗ trợ kiểm kê dữ liệu, DPIA, nghĩa vụ của đơn vị xử lý, sự đồng ý và quy trình yêu cầu của chủ thể dữ liệu.",
       },
       {
-        label: "Dự án minh họa",
-        title: "Vận hành thấy sớm, quyết định sớm, hành động sớm.",
-        description: "Tín hiệu IoT, báo cáo và tự động hóa quy trình cho logistics và kho vận.",
+        title: "Lưu trú & vòng đời dữ liệu",
+        description:
+          "Lựa chọn rõ ràng về khu vực lưu trữ, thời gian lưu giữ, xóa dữ liệu, sao lưu, ghi log và các nhà xử lý phụ được chấp thuận.",
+      },
+      {
+        title: "RAG có trách nhiệm",
+        description:
+          "Truy xuất theo quyền hạn, trích dẫn nguồn, đánh giá, cơ chế bảo vệ, khả năng kiểm toán và rà soát của con người.",
       },
     ],
+    legalNote:
+      "NVieTech triển khai các biện pháp kiểm soát kỹ thuật và tổ chức đã thống nhất. Luật áp dụng, cơ sở pháp lý và trách nhiệm của bên kiểm soát/xử lý dữ liệu cần được xác nhận với cố vấn pháp lý có chuyên môn cho từng dự án.",
+  },
+  playground: {
+    eyebrow: "Khu vực dự án thử nghiệm",
+    heading: "Khám phá cách chúng tôi biến hệ thống phức tạp thành sản phẩm hữu ích.",
+    placeholderNote:
+      "Các dự án được ẩn danh để bảo mật thông tin khách hàng. Chọn một dự án để khám phá phạm vi sản phẩm và kỹ thuật của dự án đó.",
+    projects: [
+      {
+        label: "AI doanh nghiệp",
+        title: "Agent RAG nội bộ doanh nghiệp",
+        description:
+          "Một agent tri thức riêng tư, dựa trên nguồn dữ liệu xác thực, giúp nhân viên tìm câu trả lời hữu ích trong tài liệu nội bộ và tri thức vận hành.",
+        capabilities: [
+          "Thu thập & lập chỉ mục tài liệu",
+          "Truy xuất theo quyền hạn",
+          "Câu trả lời có trích dẫn nguồn",
+        ],
+        demoLinkLabel: "Mở demo tương tác",
+      },
+      {
+        label: "Nền tảng dữ liệu",
+        title: "Di chuyển dữ liệu tập trung & bảng điều khiển",
+        description:
+          "Một quá trình di chuyển có cấu trúc đưa dữ liệu vận hành phân tán về một mô hình quản trị thống nhất và bảng điều khiển ra quyết định tập trung.",
+        capabilities: ["Lập bản đồ & di chuyển nguồn dữ liệu", "Kiểm tra & đối chiếu", "Báo cáo tập trung"],
+        demoLinkLabel: "Mở demo tương tác",
+      },
+      {
+        label: "Hệ sinh thái sản phẩm",
+        title: "Nền tảng CRM & thanh toán di động",
+        description:
+          "Một trải nghiệm di động kết nối và nền tảng backend cho vận hành khách hàng, quy trình CRM và xử lý thanh toán.",
+        capabilities: [
+          "Ứng dụng di động đa nền tảng",
+          "Backend quy trình CRM",
+          "Tích hợp & vận hành thanh toán",
+        ],
+        demoLinkLabel: "Mở demo tương tác",
+      },
+    ],
+    prototypeLabel: "Nguyên mẫu dự án",
+    rag: {
+      sources: ["Sổ tay vận hành", "Tri thức sản phẩm", "Chính sách nội bộ"],
+      agentTitle: "Agent tri thức",
+      agentAnswer: "Câu trả lời được tạo từ 4 nguồn đã được xác thực.",
+    },
+    data: {
+      unifiedSources: "Nguồn dữ liệu thống nhất",
+      unifiedSourcesValue: "01 mô hình",
+    },
+    platform: {
+      overviewLabel: "Tổng quan khách hàng",
+      greeting: "Chào buổi sáng",
+      pipelineLabel: "Pipeline đang hoạt động",
+      pipelineValue: "CRM",
+      newPaymentLabel: "Thanh toán mới",
+      crmApi: "CRM API",
+      connected: "Đã kết nối",
+      payments: "Thanh toán",
+      processing: "Đang xử lý",
+      operations: "Vận hành",
+      live: "Đang hoạt động",
+    },
   },
   engagement: {
     eyebrow: "Cách thức hợp tác",
@@ -439,6 +613,7 @@ const vi: Dictionary = {
   },
   footer: {
     copyrightSuffix: "NVieTech. Đã đăng ký bản quyền.",
+    designSystemLink: "Hệ thống thiết kế",
   },
   a11y: {
     homeLink: "Trang chủ NVieTech",

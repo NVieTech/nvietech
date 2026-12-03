@@ -1,4 +1,5 @@
 import { ArrowLeft, ArrowRight } from "lucide-react";
+import { Link } from "react-router";
 
 const colors = [
   ["Midnight", "#071127"],
@@ -14,9 +15,9 @@ function DesignSystem() {
       <div className="container">
         <nav className="ds-nav" aria-label="Design system navigation">
           <img src={`${import.meta.env.BASE_URL}assets/nvietech-logo.svg`} alt="NVieTech" />
-          <a className="button" href="/">
+          <Link className="button" to="/">
             <ArrowLeft size={16} /> Back to site
-          </a>
+          </Link>
         </nav>
 
         <section className="ds-hero">

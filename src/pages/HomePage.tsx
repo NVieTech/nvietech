@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router";
 import {
   ArrowRight,
   Bot,
@@ -10,21 +11,40 @@ import {
   Database,
   HeartPulse,
   Menu,
+  MessageSquareText,
   PackageCheck,
+  Smartphone,
   ShoppingBag,
   Sparkles,
+  Workflow,
+  ShieldCheck,
+  LockKeyhole,
   X,
 } from "lucide-react";
-import { dictionaries, useLanguage } from "./i18n";
+import { dictionaries, useLanguage } from "../i18n";
 
 const aiIcons = [BrainCircuit, Bot, Database];
 
+const dataTrustIcons = [LockKeyhole, ShieldCheck, Database, MessageSquareText];
+
 const domainIcons = [ShoppingBag, CircleDollarSign, HeartPulse, PackageCheck, Building2];
 
-function App() {
+const playgroundMeta = [
+  { number: "01", icon: MessageSquareText, visual: "rag", slug: "rag-agent" },
+  { number: "02", icon: Workflow, visual: "data", slug: "data-dashboard" },
+  { number: "03", icon: Smartphone, visual: "platform", slug: "crm-payments" },
+] as const;
+
+function HomePage() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [activeProject, setActiveProject] = useState(0);
   const { lang, toggleLang } = useLanguage();
   const t = dictionaries[lang];
+  const projects = t.playground.projects.map((project, index) => ({
+    ...project,
+    ...playgroundMeta[index],
+  }));
+  const project = projects[activeProject];
 
   useEffect(() => {
     document.body.classList.toggle("menu-open", menuOpen);
@@ -166,6 +186,31 @@ function App() {
           </div>
         </section>
 
+        <section className="data-trust" id="data-trust">
+          <div className="container">
+            <div className="data-trust-head">
+              <div className="section-heading">
+                <p className="eyebrow">{t.dataTrust.eyebrow}</p>
+                <h2>{t.dataTrust.heading}</h2>
+              </div>
+              <p>{t.dataTrust.description}</p>
+            </div>
+            <div className="trust-grid">
+              {t.dataTrust.cards.map(({ title, description }, index) => {
+                const Icon = dataTrustIcons[index];
+                return (
+                  <article key={title}>
+                    <Icon size={23} />
+                    <h3>{title}</h3>
+                    <p>{description}</p>
+                  </article>
+                );
+              })}
+            </div>
+            <p className="legal-note">{t.dataTrust.legalNote}</p>
+          </div>
+        </section>
+
         <section className="process" id="approach">
           <div className="container">
             <div className="section-heading">
@@ -208,19 +253,139 @@ function App() {
           <div className="container">
             <div className="portfolio-header">
               <div className="section-heading">
-                <p className="eyebrow">{t.portfolio.eyebrow}</p>
-                <h2>{t.portfolio.heading}</h2>
+                <p className="eyebrow">{t.playground.eyebrow}</p>
+                <h2>{t.playground.heading}</h2>
               </div>
-              <p className="placeholder-note">{t.portfolio.placeholderNote}</p>
+              <p className="placeholder-note">{t.playground.placeholderNote}</p>
             </div>
-            <div className="work-grid">
-              {t.portfolio.items.map((example) => (
-                <article className="work-card" key={example.title}>
-                  <span className="work-label">{example.label}</span>
-                  <h3>{example.title}</h3>
-                  <p>{example.description}</p>
-                </article>
-              ))}
+
+            <div className="playground-shell">
+              <div className="project-tabs" role="tablist" aria-label={t.playground.eyebrow}>
+                {projects.map(({ number, title, icon: Icon }, index) => (
+                  <button
+                    className={`project-tab${activeProject === index ? " active" : ""}`}
+                    type="button"
+                    role="tab"
+                    aria-selected={activeProject === index}
+                    aria-controls="active-project"
+                    key={title}
+                    onClick={() => setActiveProject(index)}
+                  >
+                    <span className="project-tab-number">{number}</span>
+                    <span className="project-tab-icon">
+                      <Icon size={18} aria-hidden="true" />
+                    </span>
+                    <span>{title}</span>
+                    <ChevronRight size={18} aria-hidden="true" />
+                  </button>
+                ))}
+              </div>
+
+              <article
+                className="project-stage"
+                id="active-project"
+                role="tabpanel"
+                aria-live="polite"
+              >
+                <div className="project-copy">
+                  <span className="work-label">{project.label}</span>
+                  <p className="project-index">{project.number} / 03</p>
+                  <h3>{project.title}</h3>
+                  <p className="project-description">{project.description}</p>
+                  <ul className="project-capabilities">
+                    {project.capabilities.map((capability) => (
+                      <li key={capability}>
+                        <span aria-hidden="true" />
+                        {capability}
+                      </li>
+                    ))}
+                  </ul>
+                  <Link className="button project-demo-link" to={`/demos/${project.slug}`}>
+                    {project.demoLinkLabel} <ArrowRight size={16} />
+                  </Link>
+                </div>
+
+                <div
+                  className={`project-visual project-visual--${project.visual}`}
+                  aria-hidden="true"
+                >
+                  <div className="canvas-bar">
+                    <div>
+                      <span />
+                      <span />
+                      <span />
+                    </div>
+                    <small>{t.playground.prototypeLabel}</small>
+                  </div>
+
+                  {project.visual === "rag" && (
+                    <div className="rag-prototype">
+                      <div className="source-stack">
+                        {t.playground.rag.sources.map((source) => (
+                          <span key={source}>{source}</span>
+                        ))}
+                      </div>
+                      <div className="agent-panel">
+                        <BrainCircuit size={26} />
+                        <strong>{t.playground.rag.agentTitle}</strong>
+                        <p>{t.playground.rag.agentAnswer}</p>
+                        <div className="answer-line" />
+                        <div className="answer-line short" />
+                      </div>
+                    </div>
+                  )}
+
+                  {project.visual === "data" && (
+                    <div className="data-prototype">
+                      <div className="data-stat">
+                        <span>{t.playground.data.unifiedSources}</span>
+                        <strong>{t.playground.data.unifiedSourcesValue}</strong>
+                      </div>
+                      <div className="chart-panel">
+                        {[42, 68, 50, 84, 73, 94].map((height, index) => (
+                          <span key={index} style={{ height: `${height}%` }} />
+                        ))}
+                      </div>
+                      <div className="migration-flow">
+                        <Database size={18} />
+                        <span />
+                        <Workflow size={18} />
+                        <span />
+                        <Boxes size={18} />
+                      </div>
+                    </div>
+                  )}
+
+                  {project.visual === "platform" && (
+                    <div className="platform-prototype">
+                      <div className="phone-frame">
+                        <div className="phone-notch" />
+                        <span className="phone-label">{t.playground.platform.overviewLabel}</span>
+                        <strong>{t.playground.platform.greeting}</strong>
+                        <div className="phone-card">
+                          <small>{t.playground.platform.pipelineLabel}</small>
+                          <span>{t.playground.platform.pipelineValue}</span>
+                        </div>
+                        <div className="phone-action">{t.playground.platform.newPaymentLabel}</div>
+                      </div>
+                      <div className="backend-stack">
+                        <div>
+                          <span>{t.playground.platform.crmApi}</span>
+                          <small>{t.playground.platform.connected}</small>
+                        </div>
+                        <div>
+                          <span>{t.playground.platform.payments}</span>
+                          <small>{t.playground.platform.processing}</small>
+                        </div>
+                        <div>
+                          <span>{t.playground.platform.operations}</span>
+                          <small>{t.playground.platform.live}</small>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </article>
             </div>
           </div>
         </section>
@@ -274,13 +439,13 @@ function App() {
           <span>
             © {new Date().getFullYear()} {t.footer.copyrightSuffix}
           </span>
-          {/* <a href="/?view=design-system">
-            Design system <Sparkles size={12} style={{ verticalAlign: "middle", marginLeft: 4 }} />
-          </a> */}
+          <Link to="/design-system">
+            {t.footer.designSystemLink} <Sparkles size={12} style={{ verticalAlign: "middle", marginLeft: 4 }} />
+          </Link>
         </div>
       </footer>
     </>
   );
 }
 
-export default App;
+export default HomePage;
