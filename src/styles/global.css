@@ -204,6 +204,28 @@ img {
   color: var(--white);
 }
 
+.lang-toggle {
+  padding: 0.4rem 0.75rem;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--white);
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  transition: border-color var(--transition), color var(--transition);
+}
+
+.lang-toggle:hover {
+  border-color: rgba(255, 255, 255, 0.55);
+}
+
+.lang-toggle:focus-visible {
+  outline: 3px solid rgba(242, 169, 59, 0.55);
+  outline-offset: 3px;
+}
+
 .hero {
   position: relative;
   min-height: 780px;
