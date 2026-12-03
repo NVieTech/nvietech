@@ -2102,6 +2102,17 @@ img {
   line-height: 1.7;
 }
 
+.demo-story {
+  max-width: 680px;
+  margin: 1.5rem 0 0 !important;
+  padding: 1rem 1.25rem;
+  border-left: 2px solid var(--amber-500);
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(255, 255, 255, 0.78) !important;
+  font-size: var(--text-sm) !important;
+  line-height: 1.7;
+}
+
 .demo-disclaimer {
   display: flex;
   max-width: 760px;
@@ -2289,19 +2300,62 @@ img {
   line-height: 1.25;
 }
 
+.rag-question-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1.25rem 2rem 0;
+}
+
+.rag-question-chips button {
+  padding: 0.5rem 0.85rem;
+  border: 1px solid #dfe3eb;
+  border-radius: 999px;
+  background: var(--white);
+  color: var(--slate-600);
+  font-size: 0.68rem;
+  cursor: pointer;
+}
+
+.rag-question-chips button.selected {
+  border-color: var(--amber-500);
+  background: var(--amber-500);
+  color: var(--navy-950);
+  font-weight: 600;
+}
+
 .citation-row {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
 }
 
-.citation-row span {
+.citation-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.citation-row button {
   padding: 0.4rem 0.6rem;
   border: 1px solid #dfe3eb;
   border-radius: 6px;
   background: var(--white);
   color: var(--slate-600);
   font-size: 0.62rem;
+  cursor: pointer;
+}
+
+.citation-snippet {
+  margin: 0;
+  max-width: 320px;
+  padding: 0.5rem 0.65rem;
+  border-radius: 6px;
+  background: var(--ivory-50);
+  color: var(--slate-600);
+  font-size: 0.64rem;
+  font-style: italic;
+  line-height: 1.5;
 }
 
 .rag-query {

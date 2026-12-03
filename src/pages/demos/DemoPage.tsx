@@ -33,18 +33,24 @@ const demoMeta = {
     title: "Knowledge that answers with evidence.",
     description:
       "Explore a privacy-aware RAG workspace that retrieves approved enterprise sources and keeps people in control.",
+    story:
+      "Mai runs a 14-person import/export brokerage. Her approval rules, supplier contracts, and pricing exceptions live across Google Docs, pinned Zalo messages, and her own memory — new hires ask her the same questions every week. Here's what it looks like when that knowledge answers for itself.",
   },
   data: {
     eyebrow: "Data platform demo",
     title: "One operational view, built on governed data.",
     description:
       "Explore a centralized dashboard for migration quality, source health, and decision-ready reporting.",
+    story:
+      "Duc owns a regional retail chain with 8 branches. Sales sit in the POS vendor's portal, inventory lives in a shared Excel file, and the bank feed is a separate login — so \"is the business healthy today\" takes an afternoon to answer. Here's one view instead of five logins.",
   },
   platform: {
     eyebrow: "Product ecosystem demo",
     title: "CRM and payments in one connected flow.",
     description:
       "Explore a mobile-first customer workspace connected to backend CRM, payment, and operational services.",
+    story:
+      "Linh runs a boutique marketing agency. Leads arrive through Zalo, Facebook DMs, and email; who-owes-what for invoices is tracked in a notebook. Here's what happens when leads and payments move through one connected workspace instead.",
   },
 };
 
@@ -54,19 +60,81 @@ const relatedRoutes = [
   { path: "/demos/crm-payments", label: "CRM & payments" },
 ];
 
+const ragCollections = ["Operations handbook", "Finance policies", "Product knowledge", "Legal templates"];
+
+const ragQuestions = [
+  {
+    id: "approval",
+    label: "What's our approval process for enterprise purchases?",
+    collection: "Finance policies",
+    answer:
+      "Purchases above the local approval threshold require both the department owner and finance reviewer before a purchase order is issued.",
+    citations: [
+      { label: "Finance policy · p.12", snippet: "\"Spend over the local threshold requires dual sign-off: department owner, then finance.\"" },
+      { label: "Operations handbook · §4.2", snippet: "\"Purchase orders are issued only after both approvals are logged in the system.\"" },
+    ],
+  },
+  {
+    id: "refund",
+    label: "Can we refund a customer past the 30-day window?",
+    collection: "Operations handbook",
+    answer:
+      "Refunds past 30 days require a manager override and a documented reason code; standard refunds under 30 days are self-serve.",
+    citations: [
+      { label: "Operations handbook · §6.1", snippet: "\"Standard refund window is 30 days from delivery, self-serve via the support console.\"" },
+      { label: "Operations handbook · §6.3", snippet: "\"Exceptions beyond 30 days require manager override and a reason code.\"" },
+    ],
+  },
+  {
+    id: "pricing",
+    label: "What pricing exception applies to repeat customers?",
+    collection: "Product knowledge",
+    answer:
+      "Customers with 3+ completed orders qualify for a 10% loyalty rate, applied automatically at checkout without manual approval.",
+    citations: [
+      { label: "Product knowledge · Pricing tiers", snippet: "\"Loyalty rate of 10% applies automatically once a customer reaches 3 completed orders.\"" },
+    ],
+  },
+  {
+    id: "privacy",
+    label: "How is customer data access controlled here?",
+    collection: "Legal templates",
+    answer:
+      "Access is evaluated before retrieval. Only authorized document chunks are used, and the answer includes traceable citations.",
+    citations: [
+      { label: "Legal templates · Access policy", snippet: "\"Retrieval is scoped per role before any document chunk is surfaced to the assistant.\"" },
+    ],
+  },
+];
+
 function RagWorkspace() {
-  const [query, setQuery] = useState("What is our approval process for enterprise purchases?");
-  const [answer, setAnswer] = useState(
-    "Purchases above the local approval threshold require both the department owner and finance reviewer before a purchase order is issued.",
-  );
+  const [selectedCollection, setSelectedCollection] = useState("Finance policies");
+  const [selectedQuestionId, setSelectedQuestionId] = useState(ragQuestions[0].id);
+  const [query, setQuery] = useState(ragQuestions[0].label);
+  const [expandedCitation, setExpandedCitation] = useState<string | null>(null);
+  const [fallback, setFallback] = useState<string | null>(null);
+
+  const activeQuestion = ragQuestions.find((item) => item.id === selectedQuestionId) ?? ragQuestions[0];
+
+  const pickQuestion = (id: string) => {
+    const question = ragQuestions.find((item) => item.id === id);
+    if (!question) return;
+    setSelectedQuestionId(id);
+    setQuery(question.label);
+    setFallback(null);
+    setExpandedCitation(null);
+  };
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    setAnswer(
-      query.toLowerCase().includes("privacy")
-        ? "Access is evaluated before retrieval. Only authorized document chunks are used, and the answer includes traceable citations."
-        : "The agent found a grounded answer across the approved knowledge base. Review the cited sources before taking action.",
-    );
+    if (activeQuestion.collection !== selectedCollection) {
+      setFallback(
+        `No approved source in "${selectedCollection}" answers this — try "${activeQuestion.collection}" or ask a different question.`,
+      );
+      setExpandedCitation(null);
+      return;
+    }
+    setFallback(null);
   };
 
   return (
@@ -74,8 +142,13 @@ function RagWorkspace() {
       <aside className="rag-sidebar">
         <div className="demo-brand-mark"><Bot size={18} /> NVie Knowledge</div>
         <small>Approved collections</small>
-        {["Operations handbook", "Finance policies", "Product knowledge", "Legal templates"].map((item, index) => (
-          <button className={index === 1 ? "selected" : ""} type="button" key={item}>
+        {ragCollections.map((item) => (
+          <button
+            className={selectedCollection === item ? "selected" : ""}
+            type="button"
+            key={item}
+            onClick={() => setSelectedCollection(item)}
+          >
             <FileText size={15} /> {item}
           </button>
         ))}
@@ -86,15 +159,42 @@ function RagWorkspace() {
           <span>Enterprise assistant</span>
           <span className="demo-status"><i /> Private workspace</span>
         </div>
+        <div className="rag-question-chips">
+          {ragQuestions.map((item) => (
+            <button
+              className={selectedQuestionId === item.id ? "selected" : ""}
+              type="button"
+              key={item.id}
+              onClick={() => pickQuestion(item.id)}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
         <div className="rag-answer">
           <span className="rag-avatar"><Bot size={20} /></span>
           <div>
-            <small>Grounded answer</small>
-            <p>{answer}</p>
-            <div className="citation-row">
-              <span>Finance policy · p.12</span>
-              <span>Operations handbook · §4.2</span>
-            </div>
+            <small>{fallback ? "No match found" : "Grounded answer"}</small>
+            <p>{fallback ?? activeQuestion.answer}</p>
+            {!fallback && (
+              <div className="citation-row">
+                {activeQuestion.citations.map((citation) => (
+                  <div className="citation-item" key={citation.label}>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setExpandedCitation(expandedCitation === citation.label ? null : citation.label)
+                      }
+                    >
+                      {citation.label}
+                    </button>
+                    {expandedCitation === citation.label && (
+                      <p className="citation-snippet">{citation.snippet}</p>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         </div>
         <form className="rag-query" onSubmit={submit}>
@@ -225,6 +325,7 @@ export default function DemoPage({ kind }: DemoPageProps) {
             <p className="eyebrow">{meta.eyebrow}</p>
             <h1>{meta.title}</h1>
             <p>{meta.description}</p>
+            <p className="demo-story">{meta.story}</p>
             <div className="demo-disclaimer">
               <span>Interactive prototype</span>
               <p>All names, records, metrics, and transactions on this page are mock data.</p>
