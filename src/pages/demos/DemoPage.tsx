@@ -206,7 +206,7 @@ export default function DemoPage({ kind }: DemoPageProps) {
       <header className="demo-header">
         <div className="container demo-nav">
           <Link className="logo" to="/" aria-label="NVieTech home">
-            <img src="/assets/nvietech-logo-dark.svg" alt="NVieTech" />
+            <img src={`${import.meta.env.BASE_URL}assets/nvietech-logo-dark.svg`} alt="NVieTech" />
           </Link>
           <nav aria-label="Demo navigation">
             <Link to="/"><ArrowLeft size={15} /> Portfolio</Link>
