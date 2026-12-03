@@ -2454,6 +2454,12 @@ img {
   border-color: var(--amber-500);
 }
 
+.metric-card:focus-visible,
+.customer-row:focus-visible {
+  outline: 2px solid var(--amber-500);
+  outline-offset: 2px;
+}
+
 .metric-breakdown {
   margin: 0 1.5rem 1.5rem;
   padding: 1rem 1.25rem;

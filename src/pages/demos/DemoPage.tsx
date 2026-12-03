@@ -314,7 +314,15 @@ function DataWorkspace() {
                 <article
                   key={metric.label}
                   className="metric-card"
+                  role="button"
+                  tabIndex={0}
                   onClick={() => setExpandedMetric(expandedMetric === metric.label ? null : metric.label)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter" || event.key === " ") {
+                      event.preventDefault();
+                      setExpandedMetric(expandedMetric === metric.label ? null : metric.label);
+                    }
+                  }}
                 >
                   <metric.icon size={18} />
                   <span>{metric.label}</span>
@@ -391,6 +399,7 @@ function PlatformWorkspace() {
   const [customers, setCustomers] = useState<Customer[]>(initialCustomers);
   const [selectedCustomer, setSelectedCustomer] = useState<string | null>(null);
   const [invoices, setInvoices] = useState<Invoice[]>(initialInvoices);
+  const [nextInvoiceNumber, setNextInvoiceNumber] = useState(205);
   const [backendLog, setBackendLog] = useState<string[]>([]);
 
   const logActivity = (entry: string) => {
@@ -414,9 +423,10 @@ function PlatformWorkspace() {
   };
 
   const createPaymentRequest = () => {
-    const id = `INV-${200 + invoices.length}`;
+    const id = `INV-${nextInvoiceNumber}`;
     const newInvoice: Invoice = { id, label: "New payment request", amount: "$—", status: "Sent" };
     setInvoices((current) => [...current, newInvoice]);
+    setNextInvoiceNumber((current) => current + 1);
     logActivity(`Payment service: ${id} created`);
   };
 
@@ -445,7 +455,18 @@ function PlatformWorkspace() {
             <article><small>Active customers</small><strong>{customers.length}</strong><Users size={20} /></article>
             {customers.map((customer) => (
               <div key={customer.name}>
-                <div className="customer-row" onClick={() => toggleCustomer(customer.name)}>
+                <div
+                  className="customer-row"
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => toggleCustomer(customer.name)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter" || event.key === " ") {
+                      event.preventDefault();
+                      toggleCustomer(customer.name);
+                    }
+                  }}
+                >
                   <span>{customer.name}</span>
                   <small>{customer.stage}</small>
                 </div>
