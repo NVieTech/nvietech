@@ -402,16 +402,15 @@ function PlatformWorkspace() {
   };
 
   const advanceStage = (name: string) => {
+    const customer = customers.find((item) => item.name === name);
+    if (!customer) return;
+    const currentIndex = crmStages.indexOf(customer.stage);
+    if (currentIndex === crmStages.length - 1) return;
+    const nextStage = crmStages[currentIndex + 1];
     setCustomers((current) =>
-      current.map((customer) => {
-        if (customer.name !== name) return customer;
-        const currentIndex = crmStages.indexOf(customer.stage);
-        if (currentIndex === crmStages.length - 1) return customer;
-        const nextStage = crmStages[currentIndex + 1];
-        logActivity(`CRM workflow API: ${name} moved to ${nextStage}`);
-        return { ...customer, stage: nextStage };
-      }),
+      current.map((item) => (item.name === name ? { ...item, stage: nextStage } : item)),
     );
+    logActivity(`CRM workflow API: ${name} moved to ${nextStage}`);
   };
 
   const createPaymentRequest = () => {
