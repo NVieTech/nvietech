@@ -72,6 +72,11 @@ export interface Dictionary {
   footer: {
     copyrightSuffix: string;
   };
+  a11y: {
+    homeLink: string;
+    mainNav: string;
+    highlights: string;
+  };
 }
 
 const en: Dictionary = {
@@ -200,7 +205,7 @@ const en: Dictionary = {
     eyebrow: "Capability stories",
     heading: "We connect the whole system.",
     placeholderNote:
-      "These are illustrative capability narratives. Replace with approved client case studies, outcomes, and visuals when available.",
+      "TODO These are illustrative capability narratives. Replace with approved client case studies, outcomes, and visuals when available.",
     items: [
       {
         label: "Illustrative engagement",
@@ -251,6 +256,11 @@ const en: Dictionary = {
   footer: {
     copyrightSuffix: "NVieTech. All rights reserved.",
   },
+  a11y: {
+    homeLink: "NVieTech home",
+    mainNav: "Main navigation",
+    highlights: "Company highlights",
+  },
 };
 
 const vi: Dictionary = {
@@ -275,7 +285,7 @@ const vi: Dictionary = {
   },
   proofBar: {
     intro:
-      "Kinh nghiệm sản phẩm và kỹ thuật cấp cao được hun luyện trong các môi trường công nghệ hàng đầu tại Việt Nam và Úc.",
+      "Kinh nghiệm sản phẩm và kỹ thuật cấp cao được tôi luyện trong các môi trường công nghệ hàng đầu tại Việt Nam và Úc.",
     items: [
       {
         title: "Toàn trình",
@@ -430,6 +440,11 @@ const vi: Dictionary = {
   footer: {
     copyrightSuffix: "NVieTech. Đã đăng ký bản quyền.",
   },
+  a11y: {
+    homeLink: "Trang chủ NVieTech",
+    mainNav: "Điều hướng chính",
+    highlights: "Điểm nổi bật của công ty",
+  },
 };
 
 export const dictionaries: Record<Lang, Dictionary> = { en, vi };
@@ -454,14 +469,22 @@ export function useLanguage(): { lang: Lang; toggleLang: () => void } {
   const [lang, setLang] = useState<Lang>(detectLang);
 
   useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, lang);
-    } catch {
-      // best-effort persistence only
+    if (typeof document !== "undefined") {
+      document.documentElement.lang = lang;
     }
   }, [lang]);
 
-  const toggleLang = () => setLang((current) => (current === "en" ? "vi" : "en"));
+  const toggleLang = () => {
+    setLang((current) => {
+      const next = current === "en" ? "vi" : "en";
+      try {
+        localStorage.setItem(STORAGE_KEY, next);
+      } catch {
+        // best-effort persistence only
+      }
+      return next;
+    });
+  };
 
   return { lang, toggleLang };
 }

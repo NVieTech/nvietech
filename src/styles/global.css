@@ -204,6 +204,12 @@ img {
   color: var(--white);
 }
 
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
 .lang-toggle {
   padding: 0.4rem 0.75rem;
   border: 1px solid rgba(255, 255, 255, 0.25);
@@ -960,11 +966,10 @@ img {
   }
 
   .menu-button {
-    z-index: 2;
     display: inline-flex;
   }
 
-  .lang-toggle {
+  .nav-actions {
     position: relative;
     z-index: 2;
   }

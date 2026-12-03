@@ -40,10 +40,10 @@ function App() {
       </a>
       <header className="site-header">
         <div className="container nav">
-          <a className="logo" href="#" aria-label="NVieTech home">
+          <a className="logo" href="#" aria-label={t.a11y.homeLink}>
             <img src={`${import.meta.env.BASE_URL}assets/nvietech-logo-dark.svg`} alt="NVieTech" />
           </a>
-          <nav className={`nav-links${menuOpen ? " open" : ""}`} aria-label="Main navigation">
+          <nav className={`nav-links${menuOpen ? " open" : ""}`} aria-label={t.a11y.mainNav}>
             <a className="nav-link" href="#services" onClick={closeMenu}>
               {t.nav.services}
             </a>
@@ -57,23 +57,25 @@ function App() {
               {t.nav.startConversation}
             </a>
           </nav>
-          <button
-            type="button"
-            className="lang-toggle"
-            onClick={toggleLang}
-            aria-label={lang === "en" ? "Switch to Vietnamese" : "Switch to English"}
-          >
-            {lang === "en" ? "VI" : "EN"}
-          </button>
-          <button
-            className="menu-button"
-            type="button"
-            aria-label={menuOpen ? t.menuButton.close : t.menuButton.open}
-            aria-expanded={menuOpen}
-            onClick={() => setMenuOpen((value) => !value)}
-          >
-            {menuOpen ? <X size={20} /> : <Menu size={20} />}
-          </button>
+          <div className="nav-actions">
+            <button
+              type="button"
+              className="lang-toggle"
+              onClick={toggleLang}
+              aria-label={lang === "en" ? "Switch to Vietnamese" : "Switch to English"}
+            >
+              {lang === "en" ? "VI" : "EN"}
+            </button>
+            <button
+              className="menu-button"
+              type="button"
+              aria-label={menuOpen ? t.menuButton.close : t.menuButton.open}
+              aria-expanded={menuOpen}
+              onClick={() => setMenuOpen((value) => !value)}
+            >
+              {menuOpen ? <X size={20} /> : <Menu size={20} />}
+            </button>
+          </div>
         </div>
       </header>
 
@@ -104,7 +106,7 @@ function App() {
           </div>
         </section>
 
-        <section className="proof-bar" aria-label="Company highlights">
+        <section className="proof-bar" aria-label={t.a11y.highlights}>
           <div className="container proof-grid">
             <div className="proof-intro">{t.proofBar.intro}</div>
             {t.proofBar.items.map((item) => (
