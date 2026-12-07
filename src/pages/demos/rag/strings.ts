@@ -18,13 +18,14 @@ const en = {
   privateNote: "Only visible in this browser",
   toolbar: "Ask your documents",
   live: "Live demo",
-  clearChat: "Clear chat",
+  newChat: "New chat",
   quota: (remaining: number, limit: number) => `${remaining}/${limit} questions left this hour`,
   placeholder: "Ask a question about your documents…",
   placeholderNoDocs: "Upload a document to start asking…",
   emptyTitle: "Answers backed by your own files",
   emptyBody:
     "Upload a policy, contract, or handbook. Every answer shows the exact passage it comes from, and says so when your documents don't cover a question.",
+  storedNote: "Questions and answers are stored anonymously to improve the service.",
   suggestions: [
     "Summarize the main points of my documents",
     "What approval rules are mentioned?",
@@ -101,13 +102,14 @@ const vi: RagStrings = {
   privateNote: "Chỉ hiển thị trên trình duyệt này",
   toolbar: "Hỏi đáp tài liệu",
   live: "Bản chạy thật",
-  clearChat: "Xóa cuộc trò chuyện",
+  newChat: "Cuộc trò chuyện mới",
   quota: (remaining, limit) => `Còn ${remaining}/${limit} câu hỏi trong giờ này`,
   placeholder: "Đặt câu hỏi về tài liệu của bạn…",
   placeholderNoDocs: "Tải lên tài liệu để bắt đầu hỏi…",
   emptyTitle: "Câu trả lời có dẫn chứng từ chính tài liệu của bạn",
   emptyBody:
     "Tải lên quy trình, hợp đồng hoặc sổ tay. Mỗi câu trả lời đều chỉ rõ đoạn trích nguồn, và nói rõ khi tài liệu không đề cập.",
+  storedNote: "Câu hỏi và câu trả lời được lưu ẩn danh để cải thiện dịch vụ.",
   suggestions: [
     "Tóm tắt các ý chính trong tài liệu",
     "Tài liệu có quy định phê duyệt nào?",
