@@ -139,7 +139,7 @@ from vault.decrypted_secrets where name in ('rag_project_url', 'rag_cleanup_secr
 
 ## 6. Frontend (GitHub Pages)
 
-Settings → Secrets and variables → Actions → Repository secrets:
+Settings → Secrets and variables → Actions → **Variables** tab (or Secrets; the workflow reads both). These values are public: they end up in the JS bundle.
 
 - [ ] `VITE_SUPABASE_URL` = `https://<ref>.supabase.co`
 - [ ] `VITE_SUPABASE_ANON_KEY` = anon / publishable key (**never** the service role key)
