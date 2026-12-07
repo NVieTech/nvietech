@@ -1,4 +1,4 @@
-import { FormEvent, lazy, Suspense, useMemo, useState } from "react";
+import { FormEvent, lazy, Suspense, useLayoutEffect, useMemo, useState } from "react";
 import { Link, useLocation } from "react-router";
 import {
   ArrowLeft,
@@ -551,6 +551,14 @@ export default function DemoPage({ kind }: DemoPageProps) {
   const location = useLocation();
   const isLive = kind === "rag" && liveRag;
 
+  // Client-side navigation keeps the previous page's scroll offset, which would drop the
+  // visitor somewhere below the demo. Land on the workspace for "#demo" links, else the top.
+  useLayoutEffect(() => {
+    const stage = location.hash === "#demo" ? document.getElementById("demo") : null;
+    if (stage) stage.scrollIntoView({ behavior: "instant", block: "start" });
+    else window.scrollTo({ top: 0, behavior: "instant" });
+  }, [location.pathname, location.hash]);
+
   return (
     <div className="demo-page">
       <header className="demo-header">
@@ -596,7 +604,7 @@ export default function DemoPage({ kind }: DemoPageProps) {
           </div>
         </section>
 
-        <section className="demo-stage-section">
+        <section className="demo-stage-section" id="demo">
           <div className="container">
             {kind === "rag" &&
               (isLive ? (

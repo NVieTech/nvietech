@@ -300,7 +300,7 @@ function HomePage() {
                       </li>
                     ))}
                   </ul>
-                  <Link className="button project-demo-link" to={`/demos/${project.slug}`}>
+                  <Link className="button project-demo-link" to={`/demos/${project.slug}#demo`}>
                     {project.demoLinkLabel} <ArrowRight size={16} />
                   </Link>
                 </div>
