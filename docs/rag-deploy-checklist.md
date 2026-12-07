@@ -125,7 +125,7 @@ from vault.decrypted_secrets where name in ('rag_project_url', 'rag_cleanup_secr
   select status_code, content, error_msg, timed_out, created
   from net._http_response order by created desc limit 3;
   ```
-  Expected: `200`, with `usersDeleted`, `orphansDeleted`, `stuckFailed` in the body. `401` means the Vault secret differs from the function's `RAG_CLEANUP_SECRET`; `404` means `rag-cleanup` is not deployed or `rag_project_url` is wrong. No new row at all means a Vault secret is missing: the function only logs and returns.
+  Expected: `200`, with `usersDeleted`, `orphansDeleted`, `timedOut` in the body. `401` means the Vault secret differs from the function's `RAG_CLEANUP_SECRET`; `404` means `rag-cleanup` is not deployed or `rag_project_url` is wrong. No new row at all means a Vault secret is missing: the function only logs and returns.
 - [ ] After the next hour at :17: `select status, return_message from cron.job_run_details order by start_time desc limit 5;` shows `succeeded`.
 
 ## 5. Auth settings (dashboard)
