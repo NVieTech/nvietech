@@ -95,12 +95,26 @@ select vault.create_secret('https://<ref>.supabase.co', 'rag_project_url');
 select vault.create_secret('<RAG_CLEANUP_SECRET>', 'rag_cleanup_secret');
 ```
 
+If a secret already exists (`duplicate key value violates unique constraint "secrets_name_idx"`), update it instead:
+
+```sql
+select vault.update_secret((select id from vault.secrets where name = 'rag_project_url'), 'https://<ref>.supabase.co');
+select vault.update_secret((select id from vault.secrets where name = 'rag_cleanup_secret'), '<RAG_CLEANUP_SECRET>');
+```
+
+Check what is stored (prints only the secret's length):
+
+```sql
+select name, case when name = 'rag_project_url' then decrypted_secret else 'len=' || length(decrypted_secret) end as value
+from vault.decrypted_secrets where name in ('rag_project_url', 'rag_cleanup_secret');
+```
+
 - [ ] Run it once now instead of waiting for cron:
   ```sql
   select public.rag_trigger_cleanup();
   select status_code, content from net._http_response order by created desc limit 1;
   ```
-  Expected: `200`, with `usersDeleted`, `orphansDeleted`, `stuckFailed` in the body.
+  Expected: `200`, with `usersDeleted`, `orphansDeleted`, `stuckFailed` in the body. `401` means the Vault secret differs from the function's `RAG_CLEANUP_SECRET`.
 - [ ] After the next hour at :17: `select status, return_message from cron.job_run_details order by start_time desc limit 5;` shows `succeeded`.
 
 ## 5. Auth settings (dashboard)
