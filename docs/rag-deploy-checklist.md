@@ -22,7 +22,15 @@ supabase link --project-ref <ref>
 supabase db push
 ```
 
-- [ ] `db push` applies both migrations: `20261206000000_rag_agent.sql`, `20261207000000_rag_cleanup_and_refunds.sql`.
+- [ ] `db push` applies all three migrations: `20261206000000_rag_agent.sql`, `20261207000000_rag_cleanup_and_refunds.sql`, `20261208000000_rag_grants.sql` (table privileges: newer projects do not grant API roles access to new tables by default).
+- [ ] Privileges are in place (expect rows for `service_role` on all five tables, `authenticated` on `documents` and `chunks`):
+  ```sql
+  select grantee, table_name, string_agg(privilege_type, ', ' order by privilege_type)
+  from information_schema.role_table_grants
+  where table_schema = 'public' and grantee in ('service_role', 'authenticated', 'anon')
+    and table_name in ('documents', 'chunks', 'rate_limits', 'usage_log', 'rag_settings')
+  group by 1, 2 order by 1, 2;
+  ```
 - [ ] Database → Extensions: `vector`, `unaccent`, `pg_cron`, `pg_net` are enabled.
 - [ ] Storage: bucket `rag-docs` exists, is **private**, 10 MB limit.
 - [ ] The cleanup functions can read the `auth` tables (SQL editor, no permission error):
