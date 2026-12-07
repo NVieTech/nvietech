@@ -17,6 +17,10 @@ npm run build
 
 Output goes to `dist/`.
 
+## RAG agent demo (live)
+
+`/demos/rag-agent` runs a real RAG chatbot when Supabase env vars are set (Supabase + Edge Functions + DeepSeek + Gemini embeddings). Without them it shows the mock. Setup, limits and deploy steps: [docs/rag-agent.md](docs/rag-agent.md).
+
 ## Deployment status
 
 ### Figma Make hosting (`.figma/make/`)

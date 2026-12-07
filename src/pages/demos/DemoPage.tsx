@@ -1,5 +1,5 @@
-import { FormEvent, useMemo, useState } from "react";
-import { Link } from "react-router";
+import { FormEvent, lazy, Suspense, useMemo, useState } from "react";
+import { Link, useLocation } from "react-router";
 import {
   ArrowLeft,
   ArrowRight,
@@ -20,6 +20,11 @@ import {
   Users,
   Workflow,
 } from "lucide-react";
+import { isSupabaseConfigured } from "../../lib/env";
+
+// Loaded on demand so the Supabase client stays out of the main bundle.
+const LiveRagWorkspace = lazy(() => import("./rag/LiveRagWorkspace"));
+const liveRag = isSupabaseConfigured;
 
 export type DemoKind = "rag" | "data" | "platform";
 
@@ -100,9 +105,9 @@ const ragQuestions = [
     label: "How is customer data access controlled here?",
     collection: "Legal templates",
     answer:
-      "Access is evaluated before retrieval. Only authorized document chunks are used, and the answer includes traceable citations.",
+      "Permissions are checked before the assistant reads anything. It only uses documents you are allowed to see, and every answer shows where it came from.",
     citations: [
-      { label: "Legal templates · Access policy", snippet: "\"Retrieval is scoped per role before any document chunk is surfaced to the assistant.\"" },
+      { label: "Legal templates · Access policy", snippet: "\"Each role can only see the documents it is approved for, and the assistant follows the same rules.\"" },
     ],
   },
 ];
@@ -543,6 +548,8 @@ function PlatformWorkspace() {
 
 export default function DemoPage({ kind }: DemoPageProps) {
   const meta = demoMeta[kind];
+  const location = useLocation();
+  const isLive = kind === "rag" && liveRag;
 
   return (
     <div className="demo-page">
@@ -570,15 +577,35 @@ export default function DemoPage({ kind }: DemoPageProps) {
             <p>{meta.description}</p>
             <p className="demo-story">{meta.story}</p>
             <div className="demo-disclaimer">
-              <span>Interactive prototype</span>
-              <p>All names, records, metrics, and transactions on this page are mock data.</p>
+              {isLive ? (
+                <>
+                  <span>Live demo</span>
+                  <p>
+                    Upload your own PDF, Word, Excel, CSV, TXT or MD files (up to 5, 10 MB each) and ask questions. Files are
+                    private to this browser session; please don&apos;t upload sensitive data. Questions are limited
+                    to 5 per hour.
+                  </p>
+                </>
+              ) : (
+                <>
+                  <span>Interactive prototype</span>
+                  <p>All names, records, metrics, and transactions on this page are mock data.</p>
+                </>
+              )}
             </div>
           </div>
         </section>
 
         <section className="demo-stage-section">
           <div className="container">
-            {kind === "rag" && <RagWorkspace />}
+            {kind === "rag" &&
+              (isLive ? (
+                <Suspense fallback={<div className="demo-window live-rag-gate" />}>
+                  <LiveRagWorkspace />
+                </Suspense>
+              ) : (
+                <RagWorkspace />
+              ))}
             {kind === "data" && <DataWorkspace />}
             {kind === "platform" && <PlatformWorkspace />}
           </div>
