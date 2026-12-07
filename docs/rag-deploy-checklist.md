@@ -2,7 +2,7 @@
 
 Work through it top to bottom. Architecture and limits: [rag-agent.md](rag-agent.md).
 
-Placeholders: `<ref>` = Supabase project ref, `<site>` = frontend origin (for example `https://nvietech.github.io`).
+Placeholders: `<ref>` = Supabase project ref, `<site>` = frontend origin, `https://nvietech.github.io` (scheme + host only, no path). The demo is served at `https://nvietech.github.io/nvietech/demos/rag-agent`.
 
 ## 0. Before you start
 
@@ -47,7 +47,7 @@ Required:
 - [ ] `DEEPSEEK_API_KEY`
 - [ ] `GEMINI_API_KEY`
 - [ ] `RAG_CLEANUP_SECRET`: a long random string, `openssl rand -hex 32`. Keep it: step 4 needs it.
-- [ ] `ALLOWED_ORIGINS=<site>`: do not leave it empty (the default is `*`).
+- [ ] `ALLOWED_ORIGINS=https://nvietech.github.io`: the origin only, without `/nvietech/` or a trailing `/` (browsers send the `Origin` header without a path). Do not leave it empty (the default is `*`).
 
 Recommended:
 
@@ -109,8 +109,8 @@ select vault.create_secret('<RAG_CLEANUP_SECRET>', 'rag_cleanup_secret');
 
 - [ ] Authentication → Sign In / Providers: enable **Anonymous sign-ins**.
 - [ ] Authentication → Rate Limits: anonymous sign-ins around 10 per hour per IP.
-- [ ] Authentication → URL Configuration: Site URL = `<site>` (plus `/nvietech/` if Pages serves under a sub-path).
-- [ ] (Optional) Authentication → Attack Protection: enable CAPTCHA with Turnstile and paste the Turnstile **secret key**. If you enable it, the frontend **must** have `VITE_TURNSTILE_SITE_KEY`, or nobody can sign in. `<site>` must be in the Turnstile widget's hostname list.
+- [ ] Authentication → URL Configuration: Site URL = `https://nvietech.github.io/nvietech/`.
+- [ ] (Optional) Authentication → Attack Protection: enable CAPTCHA with Turnstile and paste the Turnstile **secret key**. If you enable it, the frontend **must** have `VITE_TURNSTILE_SITE_KEY`, or nobody can sign in. `nvietech.github.io` must be in the Turnstile widget's hostname list.
 
 ## 6. Frontend (GitHub Pages)
 
@@ -124,7 +124,7 @@ Settings → Secrets and variables → Actions → Repository secrets:
 
 ## 7. Production smoke test
 
-Open `<site>/nvietech/demos/rag-agent` (or the matching path):
+Open `https://nvietech.github.io/nvietech/demos/rag-agent`:
 
 - [ ] The page starts an anonymous session (through Turnstile if enabled). Reloading keeps your documents.
 - [ ] Opening the demo URL directly (not from the home page) does not 404 (`404.html` is copied at build time).
