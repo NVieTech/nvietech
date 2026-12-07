@@ -9,7 +9,7 @@ Browser (React)
  ├─ signInAnonymously()                   one anonymous user per browser, data isolated by RLS
  ├─ upload → Storage rag-docs/{uid}/…     private bucket, 10 MB, PDF/Word/Excel/CSV/TXT/MD only
  ├─ POST rag-ingest {storage_path, name}  → 202, then status via Realtime (+ polling fallback)
- └─ POST rag-chat {question, history}     → SSE: meta (citations, quota) · tool (each search) · delta · done | error
+ └─ POST rag-chat {question, thread_id}   → SSE: meta (citations, quota, threadId) · tool (each search) · delta · done | error
 
 Edge Functions (Deno)
  rag-ingest  auth → quota → download → insert document (DB trigger caps docs)
@@ -18,8 +18,10 @@ Edge Functions (Deno)
                search_documents(query) → embed → match_chunks_hybrid (own docs only)
                list_documents()        → names, types, pages
              → cited answer → usage_log (tokens summed over all rounds)
+             → chat_threads / chat_messages (conversation record)
 
 Postgres     documents · chunks (pgvector 768 + tsvector) · rate_limits · usage_log · rag_settings
+             chat_threads · chat_messages
 ```
 
 | Piece | Choice |
@@ -36,6 +38,41 @@ Postgres     documents · chunks (pgvector 768 + tsvector) · rate_limits · usa
 | Keyword index | `chunks.fts`: `simple` config (Vietnamese syllables, no stemming), indexed as written and without diacritics (`unaccent`), so "hop dong" finds "hợp đồng" and accented queries rank exact spellings higher |
 
 Code: `supabase/migrations/20261206000000_rag_agent.sql`, `supabase/functions/{rag-ingest,rag-chat,_shared}`, `src/lib/rag/api.ts`, `src/pages/demos/rag/`.
+
+## Conversation record (for intent analysis)
+
+`rag-chat` records every question in `supabase/migrations/20261209000000_rag_threads.sql`'s tables, server-side with the service role, so clients cannot write or alter them (they can only read their own rows).
+
+| Table | Holds |
+|---|---|
+| `chat_threads` | One conversation: from the first question until the user clears the chat. `title` = first question, `message_count`, `last_message_at` (kept by a trigger) |
+| `chat_messages` | Each question (`role = user`) and answer (`role = assistant`): answer text as shown, `steps` (the agent's searches and their queries, in order), `citations` (sources returned, each with `documentId` and `documentName`), `cited` (source ids the answer used), `grounded`, `status` (`complete` / `error` / `aborted`), `error` code, tokens, `latency_ms` |
+
+- The client sends `thread_id` (from the last `meta` event, kept in `sessionStorage` per user so a reload continues the same thread) and gets a new thread when it sends none or one that is not the caller's. "New chat" starts a new thread; nothing is deleted. The empty chat tells users that questions are stored anonymously. An existing thread's history is read from `chat_messages`; the `history` the client sends is only a fallback.
+- Recording is best-effort: a failed write goes to the logs and Telegram (`record-*`), and the question is still answered.
+- Documents are linked through the answers' `citations`, which copy the document id and name, so the link survives the document being deleted.
+- Retention: kept indefinitely. When cleanup deletes an idle anonymous user, their threads stay with `user_id = null`.
+
+Useful starting points:
+
+```sql
+-- Questions with the agent's own search queries and whether the answer was found
+select m.created_at, m.content as question, a.steps, a.grounded, a.status
+from chat_messages m
+join lateral (
+  select * from chat_messages a where a.thread_id = m.thread_id and a.id > m.id and a.role = 'assistant'
+  order by a.id limit 1
+) a on true
+where m.role = 'user'
+order by m.created_at desc;
+
+-- Documents the answers actually used
+select c ->> 'documentName' as document, count(*) as times_cited
+from chat_messages a
+cross join lateral jsonb_array_elements(a.citations) c
+where a.role = 'assistant' and (c ->> 'n')::int = any (a.cited)
+group by 1 order by times_cited desc;
+```
 
 ## Limits
 

@@ -286,9 +286,13 @@ export async function fetchChatQuota(): Promise<Quota> {
 
 type AskOptions = {
   question: string;
+  /** Fallback only: the server reads an existing thread's history itself. */
   history: ChatTurn[];
+  /** The conversation to continue; null starts a new one. */
+  threadId: string | null;
   signal?: AbortSignal;
-  onMeta: (meta: { citations: Citation[]; quota: Quota }) => void;
+  /** threadId: the thread the question was recorded in (null if recording failed). */
+  onMeta: (meta: { citations: Citation[]; quota: Quota; threadId: string | null }) => void;
   onDelta: (text: string) => void;
   /** The assistant used a tool: searched the documents (with its query) or listed them. */
   onTool?: (step: AgentStep) => void;
@@ -299,11 +303,11 @@ type AskOptions = {
 export type AgentStep = { name: "search_documents" | "list_documents" | string; query?: string };
 
 /**
- * Streams an answer over SSE: `meta` (citations + quota, re-sent as searches add sources), `tool` (each
+ * Streams an answer over SSE: `meta` (citations + quota + thread id, re-sent as searches add sources), `tool` (each
  * search the assistant runs), `delta` tokens, then `done` or `error`.
  */
-export async function askStream({ question, history, signal, onMeta, onDelta, onTool, onRetract }: AskOptions): Promise<{ grounded: boolean }> {
-  const response = await callFunction("rag-chat", { question, history }, signal);
+export async function askStream({ question, history, threadId, signal, onMeta, onDelta, onTool, onRetract }: AskOptions): Promise<{ grounded: boolean }> {
+  const response = await callFunction("rag-chat", { question, history, thread_id: threadId }, signal);
   if (!response.body) throw new RagApiError(500, "NO_STREAM", "Empty response.");
 
   const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();

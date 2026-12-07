@@ -57,6 +57,27 @@ function errorText(t: RagStrings, error: unknown, action: "chat" | "upload"): st
 
 const newId = () => crypto.randomUUID();
 
+// The server-side thread survives a reload of the tab (sessionStorage), so one conversation is not split
+// into several threads. Keyed by user: a new anonymous session starts its own thread.
+const threadKey = (userId: string) => `rag-thread:${userId}`;
+
+function loadThreadId(userId: string): string | null {
+  try {
+    return sessionStorage.getItem(threadKey(userId));
+  } catch {
+    return null; // Storage blocked (privacy mode): keep the thread in memory only.
+  }
+}
+
+function saveThreadId(userId: string, threadId: string | null): void {
+  try {
+    if (threadId) sessionStorage.setItem(threadKey(userId), threadId);
+    else sessionStorage.removeItem(threadKey(userId));
+  } catch {
+    // Storage blocked: the thread lasts until the tab is reloaded.
+  }
+}
+
 export default function LiveRagWorkspace() {
   const { lang } = useLanguage();
   const t = ragStrings[lang];
@@ -71,8 +92,22 @@ export default function LiveRagWorkspace() {
   const closeViewer = useCallback(() => setViewing(null), []);
   const [busy, setBusy] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
+  // Server-side conversation the chat is recorded in; "New chat" drops it so the next question starts a new one.
+  const threadIdRef = useRef<string | null>(null);
 
   const userId = session.status === "ready" ? session.userId : null;
+
+  useEffect(() => {
+    threadIdRef.current = userId ? loadThreadId(userId) : null;
+  }, [userId]);
+
+  const setThreadId = useCallback(
+    (threadId: string | null) => {
+      threadIdRef.current = threadId;
+      if (userId) saveThreadId(userId, threadId);
+    },
+    [userId],
+  );
 
   const pushNotice = useCallback((text: string) => {
     setNotices((current) => [...current.slice(-2), { id: newId(), text }]);
@@ -191,10 +226,11 @@ export default function LiveRagWorkspace() {
     setMessages((current) => current.map((message) => (message.id === id ? patch(message) : message)));
   };
 
-  const clearChat = () => {
+  const newChat = () => {
     abortRef.current?.abort();
     abortRef.current = null;
     setMessages([]);
+    setThreadId(null);
     setBusy(false);
   };
 
@@ -218,8 +254,11 @@ export default function LiveRagWorkspace() {
       const { grounded } = await askStream({
         question,
         history,
+        threadId: threadIdRef.current,
         signal: controller.signal,
-        onMeta: ({ citations, quota: nextQuota }) => {
+        onMeta: ({ citations, quota: nextQuota, threadId }) => {
+          // A chat cleared mid-answer has already moved on to a new thread.
+          if (!controller.signal.aborted && threadId && threadId !== threadIdRef.current) setThreadId(threadId);
           setQuota(nextQuota);
           updateMessage(answerId, (message) => ({ ...message, citations }));
         },
@@ -275,7 +314,7 @@ export default function LiveRagWorkspace() {
         onView={(document) => setViewing({ document })}
         onDismissNotice={(id) => setNotices((current) => current.filter((notice) => notice.id !== id))}
       />
-      <ChatPanel t={t} messages={messages} quota={quota} canAsk={hasReadyDocument} busy={busy} onAsk={(q) => void ask(q)} onClear={clearChat} onOpenSource={openCitation} />
+      <ChatPanel t={t} messages={messages} quota={quota} canAsk={hasReadyDocument} busy={busy} onAsk={(q) => void ask(q)} onNewChat={newChat} onOpenSource={openCitation} />
       {viewing && <DocumentViewer t={t} target={viewing} onClose={closeViewer} />}
     </div>
   );

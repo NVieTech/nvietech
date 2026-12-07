@@ -2631,6 +2631,13 @@ img {
   line-height: 1.6;
 }
 
+.live-empty .live-empty-note {
+  display: block;
+  margin-top: 0.5rem;
+  color: var(--slate-500);
+  font-size: var(--text-xs);
+}
+
 .live-empty .rag-question-chips {
   justify-content: center;
   margin: 1.25rem 0 0;

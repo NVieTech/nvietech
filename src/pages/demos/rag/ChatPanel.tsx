@@ -1,5 +1,5 @@
 import { FormEvent, Fragment, ReactNode, useEffect, useRef, useState } from "react";
-import { AlertCircle, ArrowRight, Bot, ChevronRight, FileText, Search, Trash2, User } from "lucide-react";
+import { AlertCircle, ArrowRight, Bot, ChevronRight, FileText, MessageSquarePlus, Search, User } from "lucide-react";
 import type { AgentStep, Citation, Quota } from "../../../lib/rag/api";
 import type { RagStrings } from "./strings";
 
@@ -22,7 +22,8 @@ type Props = {
   canAsk: boolean;
   busy: boolean;
   onAsk: (question: string) => void;
-  onClear: () => void;
+  /** Starts a new conversation. The previous one stays recorded on the server. */
+  onNewChat: () => void;
   onOpenSource: (citation: Citation) => void;
 };
 
@@ -213,7 +214,7 @@ function AssistantMessage({
   );
 }
 
-export default function ChatPanel({ t, messages, quota, canAsk, busy, onAsk, onClear, onOpenSource }: Props) {
+export default function ChatPanel({ t, messages, quota, canAsk, busy, onAsk, onNewChat, onOpenSource }: Props) {
   const [input, setInput] = useState("");
   const listRef = useRef<HTMLDivElement>(null);
   const outOfQuota = quota?.remaining === 0;
@@ -243,8 +244,8 @@ export default function ChatPanel({ t, messages, quota, canAsk, busy, onAsk, onC
             <span className={`quota-badge${outOfQuota ? " empty" : ""}`}>{t.quota(quota.remaining, quota.limit)}</span>
           )}
           {messages.length > 0 && (
-            <button type="button" className="chat-clear" onClick={onClear} title={t.clearChat} aria-label={t.clearChat}>
-              <Trash2 size={15} />
+            <button type="button" className="chat-clear" onClick={onNewChat} title={t.newChat} aria-label={t.newChat}>
+              <MessageSquarePlus size={15} />
             </button>
           )}
         </div>
@@ -256,6 +257,7 @@ export default function ChatPanel({ t, messages, quota, canAsk, busy, onAsk, onC
             <span className="rag-avatar"><Bot size={20} /></span>
             <h3>{t.emptyTitle}</h3>
             <p>{t.emptyBody}</p>
+            <small className="live-empty-note">{t.storedNote}</small>
             <div className="rag-question-chips">
               {t.suggestions.map((suggestion) => (
                 <button type="button" key={suggestion} disabled={disabled} onClick={() => onAsk(suggestion)}>
